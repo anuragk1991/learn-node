@@ -1,14 +1,17 @@
 {
   "name": "learn-node",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Small Express API learning project with an executable test suite",
+  "main": "src/index.js",
   "scripts": {
+    "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["nodejs", "express", "api"],
   "license": "ISC",
   "dependencies": {
     "express": "^4.21.2"
