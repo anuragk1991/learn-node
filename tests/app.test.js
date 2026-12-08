@@ -38,3 +38,35 @@ test("unknown routes return a consistent JSON 404", async () => {
     }
   });
 });
+
+test("malformed JSON returns a stable 400 response", async () => {
+  const response = await fetch(`${baseUrl}/api/health`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{invalid"
+  });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: {
+      code: "INVALID_JSON",
+      message: "Request body must contain valid JSON."
+    }
+  });
+});
+
+test("oversized JSON returns a stable 413 response", async () => {
+  const response = await fetch(`${baseUrl}/api/health`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ payload: "x".repeat(110 * 1024) })
+  });
+
+  assert.equal(response.status, 413);
+  assert.deepEqual(await response.json(), {
+    error: {
+      code: "PAYLOAD_TOO_LARGE",
+      message: "Request body exceeds the allowed size."
+    }
+  });
+});
