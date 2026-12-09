@@ -70,3 +70,28 @@ test("oversized JSON returns a stable 413 response", async () => {
     }
   });
 });
+
+test("each request receives a unique server-generated correlation ID", async () => {
+  const first = await fetch(`${baseUrl}/api/health`, {
+    headers: { "x-request-id": "caller-controlled-value" }
+  });
+  const second = await fetch(`${baseUrl}/api/health`);
+  const firstId = first.headers.get("x-request-id");
+  const secondId = second.headers.get("x-request-id");
+
+  assert.match(firstId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert.match(secondId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert.notEqual(firstId, "caller-controlled-value");
+  assert.notEqual(firstId, secondId);
+});
+
+test("correlation ID is present even when JSON parsing fails", async () => {
+  const response = await fetch(`${baseUrl}/api/health`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{invalid"
+  });
+
+  assert.equal(response.status, 400);
+  assert.ok(response.headers.get("x-request-id"));
+});
