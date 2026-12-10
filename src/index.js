@@ -1,10 +1,20 @@
 const express = require("express");
+const { randomUUID } = require("node:crypto");
 const apiRouter = require("./routes/api");
 
 function createApp() {
   const app = express();
 
   app.disable("x-powered-by");
+
+  // Generate a server-owned correlation ID for every request. Do not trust a
+  // caller-supplied value, which could let clients spoof log correlation.
+  app.use((req, res, next) => {
+    req.requestId = randomUUID();
+    res.setHeader("X-Request-Id", req.requestId);
+    next();
+  });
+
   app.use(express.json());
   app.use("/api", apiRouter);
 
