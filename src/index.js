@@ -59,13 +59,4 @@ function createApp() {
   return app;
 }
 
-if (require.main === module) {
-  const app = createApp();
-  const port = Number(process.env.PORT) || 8383;
-
-  app.listen(port, () => {
-    console.log(`App started on port ${port}`);
-  });
-}
-
 module.exports = { createApp };
