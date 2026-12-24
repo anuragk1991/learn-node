@@ -95,3 +95,25 @@ test("correlation ID is present even when JSON parsing fails", async () => {
   assert.equal(response.status, 400);
   assert.ok(response.headers.get("x-request-id"));
 });
+
+test("graceful shutdown closes the HTTP server and is idempotent", async () => {
+  const { registerGracefulShutdown } = require("../src/server");
+  const shutdownServer = createApp().listen(0, "127.0.0.1");
+
+  await new Promise((resolve) => shutdownServer.once("listening", resolve));
+
+  const lifecycle = registerGracefulShutdown(shutdownServer, {
+    timeoutMs: 100,
+    logger: { info() {}, error() {} },
+    setExitCode() {}
+  });
+  const closed = new Promise((resolve) => shutdownServer.once("close", resolve));
+
+  lifecycle.shutdown("TEST");
+  lifecycle.shutdown("TEST");
+
+  await closed;
+
+  assert.equal(shutdownServer.listening, false);
+});
+

@@ -4,7 +4,7 @@ A small Node.js and Express project for practising maintainable API development.
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 22 or newer
 - npm
 
 ## Setup
@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-The server listens on port `8383` by default. Set the `PORT` environment variable to use another port.
+The server listens on `0.0.0.0:8383` by default. Set the `PORT` environment variable to use another port. On `SIGTERM` or `SIGINT`, it stops accepting new connections and allows active requests to finish. If shutdown exceeds 10 seconds, remaining connections are closed.
 
 ## API
 
